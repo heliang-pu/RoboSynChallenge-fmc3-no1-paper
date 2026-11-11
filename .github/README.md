@@ -189,7 +189,7 @@ def read_obs(self):                     # 先读相机，再读关节
 
 夹爪闭合规则：模型的命令（开口比例）低于任务的阈值时，夹爪发完全闭合；命令回到“阈值 + 0.05”才张开。`handle_basket`、`item_assembly`、`mixer_operating`、`sample_loading` 设了 `phoenix_gripper_empty_below`，读到没夹东西时约第 4 步回到模型的开口。所以一组开始时夹爪先保持闭合是正常的。
 
-卡住时：30 步没有进展，接下来 2 个动作块把顶部相机画面置黑再规划；连续第 2 个几乎不动的动作块换成沿上次运动方向 0.03 rad 的小幅移动。两条都在 `deploy_policy.yml` 里（`phoenix_stall_steps`、`phoenix_nudge`），可以关掉。
+卡住时：30 步没有进展，接下来 2 个动作块把顶部相机画面置黑再规划（`deploy_policy.yml` 的 `phoenix_stall_steps`，0 为关）。另有一条推动规则 `phoenix_nudge`（连续第 2 个几乎不动的动作块换成沿上次运动方向 0.03 rad 的小幅移动），默认关闭：每个动作块换新噪声后，测试中没有再出现过卡住。
 
 | 现象 | 处理 |
 |---|---|
@@ -393,7 +393,7 @@ Everything is in `policy/phoenix/deploy_policy.yml`, with each task's weights, i
 
 The gripper-close rule: when the model's command (an opening fraction) is below the task's threshold, the gripper is sent fully closed; it opens only when the command reaches "threshold + 0.05". `handle_basket`, `item_assembly`, `mixer_operating` and `sample_loading` set `phoenix_gripper_empty_below`, so a gripper that reads as empty goes back to the model's opening at about step 4. So grippers staying closed at first in an episode is normal.
 
-When stuck: after 30 steps without progress, the next 2 chunks are planned with the top camera black; the second chunk in a row that plans almost no motion is replaced by a 0.03 rad move along the last motion direction. Both are in `deploy_policy.yml` (`phoenix_stall_steps`, `phoenix_nudge`) and can be turned off.
+When stuck: after 30 steps without progress, the next 2 chunks are planned with the top camera black (`phoenix_stall_steps` in `deploy_policy.yml`, 0 turns it off). A nudge rule, `phoenix_nudge` (the second chunk in a row that plans almost no motion is replaced by a 0.03 rad move along the last motion direction), is off by default: with fresh noise for every chunk, no stall has occurred in our tests.
 
 | Symptom | Fix |
 |---|---|

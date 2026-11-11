@@ -43,8 +43,9 @@ phoenix_stall_steps: 30
 phoenix_stall_cover_chunks: 2
 # The nudge (deploy_policy.PhoenixClient._after_plan, the model author's rule): the second chunk in a row that plans
 # almost no motion (every joint within 0.01 rad inside the chunk and from the last command, grippers within 0.02) is
-# replaced by a 0.03 rad move along the last clear motion direction (grippers as planned); false turns it off.
-phoenix_nudge: true
+# replaced by a 0.03 rad move along the last clear motion direction (grippers as planned). Off: with fresh noise every chunk
+# (phoenix_seed -1) it never fired in our bench and simulation tests.
+phoenix_nudge: false
 # The model's gripper output is an opening fraction (0 closed, 1 open, clipped to that range); the environment takes
 # metres per finger.
 phoenix_gripper_scale: 0.05
