@@ -1,0 +1,145 @@
+# fmc3_no1: pi0.5 (JAX / openpi) policies for RoboSynChallenge, one fine-tuned checkpoint per task.
+#   bash policy/fmc3_no1/eval.sh <task_name> random <gpu_id> --headless True
+# Calling scripts/eval_policy.py directly also works with the environment eval.sh sets up
+# (EMBODICHAIN_SIM_EXIT_PROCESS=0, PYTHONPATH, XLA_PYTHON_CLIENT_MEM_FRACTION); see README section 5.
+# The per-task checkpoint, execution horizon and prompt come from task_models below (see task_setup.py).
+
+# ------------------------------------------------------------------
+# Basic experiment configuration (Each policy must be retained.)
+# ------------------------------------------------------------------
+policy_name: fmc3_no1
+task_name: null
+setting: null
+model_name: auto # resolved per task from task_models
+seed: 0
+max_episodes: 100 # released checkpoints were evaluated on 100 episodes per task (evaluation_results/README.md)
+max_steps: 1000 # fallback only: the episode limit is gym_config.json max_episode_steps
+headless: true
+pytorch_device: cpu
+filter_dataset_saving: true
+eval_video_log: true
+eval_video_obs_keys:
+  - cam_high
+  - cam_right_wrist
+  - cam_left_wrist
+eval_expert_check: true
+# The candidate-seed sequence is the same as with the default of 100; the higher cap only prevents a whole task
+# from aborting when one episode needs more than 100 consecutive expert-infeasible candidates (only about 5% of
+# sample_loading candidates are expert-feasible under the public random config).
+eval_max_seed_attempts_per_episodes: 1000
+
+# ------------------------------------------------------------------
+# Policy parameters (passed to get_model as usr_args)
+# ------------------------------------------------------------------
+train_config_name: auto # per task, from task_models
+checkpoint_id: null # per task
+pi0_step: null # per task: actions executed per inference call (the model predicts 50)
+prompt: auto # per task: the prompt each checkpoint was trained and evaluated with
+gripper_action_scale: null # per task: multiplies the two gripper actions (dims 6, 13) before env.step; the env takes
+  # metres (0 closed .. 0.05 open), so a model trained on opening fractions (0..1) needs 0.05. null/auto = the task's
+  # value from task_models (none = unscaled); --gripper_action_scale False disables it for every task
+# Checkpoints are read from checkpoint_cache_dir (default policy/fmc3_no1/checkpoints, or $FMC3_NO1_CHECKPOINT_DIR),
+# laid out as in the Hugging Face repo below: <task>/<train_config_name>/<model_name>/<checkpoint_id>/{params,assets}
+# and tokenizer/. They are downloaded before the evaluation (download_checkpoints.sh); the evaluation itself downloads
+# nothing and checks every file against checkpoints.sha256. checkpoint_root instead loads
+# <checkpoint_root>[/<task>]/<train_config_name>/<model_name>/<checkpoint_id> as is.
+hf_repo: puheliang/RoboSynChallenge-fmc3-no1-paper # the weights repository of our paper (private for now: log in with an invited account)
+hf_revision: "16a2e86726713337bd8197e4ca125757c2e277a7" # pinned commit
+hf_subfolder: sim # the checkpoints of this submission are under sim/ there (same layout as below)
+checkpoint_cache_dir: null
+checkpoint_root: null
+# The adapter runs with its defaults (synchronous chunk execution, no RTC, JAX backend), as when it was evaluated.
+
+task_models:
+  click_bell:
+    train_config_name: pi05_click_bell_v21_2gpu_ema
+    model_name: widedr_mix_r3x_20261001
+    checkpoint_id: 9700
+    pi0_step: 10
+    prompt: "Click the bell"
+    norm_stats_sha256: 519af123312219999f3bed5a5a6bd455436580fe25a5fbe7988b9c6ed9bb5dc5  # assets/Sim_official_plus_seeded_clean_v21/click_bell/norm_stats.json
+    params_files: 28
+    params_bytes: 12441312913
+  drawer_open_place:
+    train_config_name: pi05_drawer_open_place_v21_2gpu_ema
+    model_name: widedr_mix_r2_20260930
+    checkpoint_id: 15345
+    pi0_step: 50
+    prompt: "Open the drawer, pick the tomato with the other arm then place it in the drawer."
+    gripper_action_scale: 0.05 # trained on opening fractions (0..1)
+    norm_stats_sha256: 519af123312219999f3bed5a5a6bd455436580fe25a5fbe7988b9c6ed9bb5dc5  # assets/Sim_official_plus_seeded_clean_v21/drawer_open_place/norm_stats.json
+    params_files: 49
+    params_bytes: 12440290612
+  handle_basket:
+    train_config_name: pi05_handle_basket_v21_2gpu_ema
+    model_name: widedr_mix_r2_20260930
+    checkpoint_id: 5204
+    pi0_step: 30
+    prompt: "Pick the bottle then place it to the basket, carry the basket with the other arm."
+    norm_stats_sha256: 882173b352a275ba39c7106089dffcc134889ce013ae22c2e6060ffd5535e9d6  # assets/handle_basket_hf0904_mix500_20260922_v21/norm_stats.json
+    params_files: 44
+    params_bytes: 12440761749
+  item_assembly:
+    train_config_name: pi05_item_assembly_jaxbase_8gpu_ema
+    model_name: vr90_2000_offfeas_scratch
+    checkpoint_id: 18000
+    pi0_step: 30
+    prompt: "Pick up two centrifuge tubes from the table and dock them horizontally."
+    norm_stats_sha256: 392bf3695ec5b719a2e883835dd049d8231f4ce2eca460bbe380a1cbda5cd0c8  # assets/Sim_official_plus_seeded_clean_v21/item_assembly_vr90_2000_officialfeasible/norm_stats.json
+    params_files: 53
+    params_bytes: 12441556028
+  items_handover:
+    train_config_name: pi05_items_handover_v21_2gpu_ema
+    model_name: hx62fast_r2_20261002
+    checkpoint_id: 7200
+    pi0_step: 30
+    prompt: "Pick up the pen, hand it over to the other arm and then place it in to the pen holder"
+    norm_stats_sha256: c54d332f1c399089085001f1b913c91accf0d8d5813b925f498637502f5911a4  # assets/items_handover_hx62fast_union_20261002/norm_stats.json
+    params_files: 46
+    params_bytes: 12441638173
+  manipulate_pipette:
+    train_config_name: pi05_manipulate_pipette_v21_2gpu_ema
+    model_name: adaptive2k_base
+    checkpoint_id: 14000
+    pi0_step: 10
+    prompt: "Use the pipette on the table to transfer liquid from one beaker to another"
+    norm_stats_sha256: 341820362f7b015bd008bd386cd232043352d8d1d24c43def8a733be9dc7f809  # assets/manipulate_pipette_adaptive2k_20260924_v21/norm_stats.json
+    params_files: 24
+    params_bytes: 12441472679
+  mixer_operating:
+    train_config_name: pi05_mixer_operating_v21_2gpu_ema
+    model_name: widedr_mix_r2_20260930
+    checkpoint_id: 17052
+    pi0_step: 30
+    prompt: "Pick the beaker, place it on the mixer, then flip the toggle switch with the other arm."
+    norm_stats_sha256: 519af123312219999f3bed5a5a6bd455436580fe25a5fbe7988b9c6ed9bb5dc5  # assets/Sim_official_plus_seeded_clean_v21/mixer_operating/norm_stats.json
+    params_files: 40
+    params_bytes: 12440648567
+  sample_loading:
+    train_config_name: pi05_item_assembly_jaxbase_8gpu_ema # same pi0.5 model and transforms; norm stats come from the checkpoint
+    model_name: v19g_8gpu_bs512_fsdp2_15ep_from4000_20261004
+    checkpoint_id: 30000
+    pi0_step: 10
+    prompt: "Pick up the test tube with the right arm, hand it over to the left arm, and insert it upright into a hole of the rack." # the training prompt (the gym_config wording scores 0%)
+    gripper_action_scale: 0.05 # trained on opening fractions (0..1)
+    norm_stats_sha256: 05cb52a35912d7e4a853a82a6c8e49e53416a01e9bca389286d67e57f03b8758  # assets/sample_loading_v19c1002_v19d674_v19e424_v19g_20261003_v21/norm_stats.json
+    params_files: 40
+    params_bytes: 12441191268
+  table_rearrangement:
+    train_config_name: pi05_table_rearrangement_v21_2gpu_ema
+    model_name: widedr_mix_20260929
+    checkpoint_id: 20000
+    pi0_step: 30
+    prompt: "Pick the fork and the spoon, place them next to the plate."
+    norm_stats_sha256: 519af123312219999f3bed5a5a6bd455436580fe25a5fbe7988b9c6ed9bb5dc5  # assets/Sim_official_plus_seeded_clean_v21/table_rearrangement/norm_stats.json
+    params_files: 26
+    params_bytes: 12441299630
+  water_pouring:
+    train_config_name: pi05_water_pouring_v21_2gpu_ema
+    model_name: widedr_mix_r3x_20261001
+    checkpoint_id: 19650
+    pi0_step: 50
+    prompt: "Pick the cup and the bottle with the other arm, pour the water from bottle to cup"
+    norm_stats_sha256: 519af123312219999f3bed5a5a6bd455436580fe25a5fbe7988b9c6ed9bb5dc5  # assets/Sim_official_plus_seeded_clean_v21/water_pouring/norm_stats.json
+    params_files: 22
+    params_bytes: 12441468816
