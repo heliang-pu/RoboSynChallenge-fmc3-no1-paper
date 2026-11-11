@@ -1,0 +1,106 @@
+# Phoenix-MWA policy configuration (team fmc3-no1). See policy/phoenix/README.md.
+#
+# The model runs in phoenix_worker.py under its own interpreter (setup_env.sh builds policy/phoenix/.venv_phoenix);
+# the evaluation process only drives the simulator or the robot. Paths are absolute or relative to the repository root.
+
+policy_name: phoenix
+task_name: click_bell
+setting: random
+model_name: phoenix_fmc3_no1
+seed: 0
+max_episodes: 1
+max_steps: 1000
+headless: true
+device: cpu
+renderer: hybrid
+gpu_id: 0
+num_envs: 1
+filter_dataset_saving: true
+eval_video_log: false
+eval_video_obs_key: cam_high
+
+# Weights (setup_env.sh --download-checkpoints puts them under policy/phoenix/checkpoints/): phoenix_task_settings below
+# gives each task its own folder (checkpoint_dir) and step (phoenix_step); there are no default weights. A folder holds
+# config.yaml, dataset_stats.json, embodiment_registry.json, text_cache/, checkpoints/weights/ (weights_manifest.json + slot_*.pt).
+# The upstream visual encoders (csvae.pt, dino110k.pt) and the Wan2.2 VAE + umT5 tokenizer.
+phoenix_encoders: policy/phoenix/checkpoints/encoders
+phoenix_wan_base: policy/phoenix/checkpoints/wan_base
+# CUDA mask for the model process only (eval.sh sets it to gpu_id).
+phoenix_cuda_visible_devices: 0
+
+# Env steps executed per inference (<= the 32-step chunk).
+phoenix_steps: 20
+# Denoising steps of both the future video and the actions (one schedule).
+phoenix_denoise_steps: 5
+# Noise seed of every chunk; -1 = fresh noise every chunk (every task; upstream's eval uses 0, the same noise for every
+# chunk). With fresh noise a chunk planned after a stall is also drawn differently.
+phoenix_seed: -1
+# Stalls: the model sees one frame, so where it predicts "wait" it gets the same frame back and may wait again. A chunk
+# requested after no progress over phoenix_stall_steps env steps (every joint within 0.02 rad, grippers within 0.05)
+# is planned with the top camera black for phoenix_stall_cover_chunks chunks, then one chunk as is, and again while
+# there is no progress; 0 turns it off.
+phoenix_stall_steps: 30
+phoenix_stall_cover_chunks: 2
+# The nudge (deploy_policy.PhoenixClient._after_plan, the model author's rule): the second chunk in a row that plans
+# almost no motion (every joint within 0.01 rad inside the chunk and from the last command, grippers within 0.02) is
+# replaced by a 0.03 rad move along the last clear motion direction (grippers as planned); false turns it off.
+phoenix_nudge: true
+# The model's gripper output is an opening fraction (0 closed, 1 open, clipped to that range); the environment takes
+# metres per finger.
+phoenix_gripper_scale: 0.05
+# phoenix_guard (deploy_policy.ActionGuard, inside eval): every action passes it before env.step. Allowed in the finals (FAQ item 17: rules
+# after the policy that read only obs; this one reads obs qpos and its own commands); false: actions go out unchanged.
+# - joint limits: the PiPER's, joints 4-6 set for the real arm (FAQ item 21), 0.02 rad inside;
+# - at most phoenix_max_step_rad per joint per step (the first step of a chunk from the measured joints);
+# - the squeeze: the model's gripper command is about the object's width, so it would hold an object at almost no
+#   force; a command below phoenix_gripper_close_below (opening fraction) for
+#   phoenix_gripper_close_steps steps in a row goes out fully closed, until it rises phoenix_gripper_release_margin
+#   above; phoenix_gripper_empty_below > 0: a squeeze that closed below it held nothing and goes back to the command.
+phoenix_guard: true
+phoenix_max_step_rad: 0.3
+phoenix_gripper_close_below:
+  default: 0.3
+  handle_basket: 0.5
+  item_assembly: 0.5
+  manipulate_pipette: 0.5
+  mixer_operating: 0.82
+  table_rearrangement: 0.25
+  water_pouring: 0.7
+phoenix_gripper_close_steps:
+  default: 2
+  handle_basket: 1
+  item_assembly: 1
+  mixer_operating: 1
+  sample_loading: 1
+phoenix_gripper_release_margin: 0.05
+phoenix_gripper_empty_below:
+  default: 0.0
+  handle_basket: 0.15
+  item_assembly: 0.15
+  mixer_operating: 0.15
+  sample_loading: 0.15
+# Per task, put over everything above (deploy_policy.with_task_settings): each task's weights and settings.
+phoenix_task_settings:
+  click_bell: {checkpoint_dir: policy/phoenix/checkpoints/real/click_bell, phoenix_step: 1050}
+  drawer_open_place: {checkpoint_dir: policy/phoenix/checkpoints/real/drawer_open_place, phoenix_step: 964}
+  handle_basket: {checkpoint_dir: policy/phoenix/checkpoints/real/handle_basket, phoenix_step: 3936}
+  item_assembly: {checkpoint_dir: policy/phoenix/checkpoints/real/item_assembly, phoenix_step: 810}
+  items_handover: {checkpoint_dir: policy/phoenix/checkpoints/real/items_handover, phoenix_step: 1962}
+  manipulate_pipette: {checkpoint_dir: policy/phoenix/checkpoints/real/manipulate_pipette, phoenix_step: 3672}
+  mixer_operating: {checkpoint_dir: policy/phoenix/checkpoints/real/mixer_operating, phoenix_step: 4190}
+  sample_loading: {checkpoint_dir: policy/phoenix/checkpoints/real/sample_loading, phoenix_step: 810}
+  table_rearrangement: {checkpoint_dir: policy/phoenix/checkpoints/real/table_rearrangement, phoenix_step: 3860}
+  water_pouring: {checkpoint_dir: policy/phoenix/checkpoints/real/water_pouring, phoenix_step: 2452}
+
+# Each task's prompt, word for word (the T5 cache is keyed by them).
+phoenix_prompts:
+  click_bell: Click the bell
+  handle_basket: Pick the bottle then place it to the basket, carry the basket with the other arm.
+  items_handover: Pick up the pen, hand it over to the other arm and then place it in to the pen holder
+  water_pouring: Pick the cup and the bottle with the other arm, pour the water from bottle to cup
+  drawer_open_place: Open the drawer, pick the tomato with the other arm then place it in the drawer.
+  item_assembly: Pick up two centrifuge tubes from the table and dock them horizontally.
+  manipulate_pipette: Use the pipette on the table to transfer liquid from one beaker to another
+  mixer_operating: Pick the beaker, place it on the mixer, then flip the toggle switch with the other arm.
+  sample_loading: Pick up the test tube, and it to the other arm, and insert it to the rack.
+  table_rearrangement: Pick the fork and the spoon, place them next to the plate.
