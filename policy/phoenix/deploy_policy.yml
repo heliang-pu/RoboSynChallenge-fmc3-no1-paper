@@ -38,8 +38,8 @@ phoenix_seed: -1
 # Stalls: the model sees one frame, so where it predicts "wait" it gets the same frame back and may wait again. A chunk
 # requested after no progress over phoenix_stall_steps env steps (every joint within 0.02 rad, grippers within 0.05)
 # is planned with the top camera black for phoenix_stall_cover_chunks chunks, then one chunk as is, and again while
-# there is no progress; 0 turns it off.
-phoenix_stall_steps: 30
+# there is no progress; 0 turns it off (off: with fresh noise every chunk it is not needed).
+phoenix_stall_steps: 0
 phoenix_stall_cover_chunks: 2
 # The nudge (deploy_policy.PhoenixClient._after_plan, the model author's rule): the second chunk in a row that plans
 # almost no motion (every joint within 0.01 rad inside the chunk and from the last command, grippers within 0.02) is
