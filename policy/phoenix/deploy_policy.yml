@@ -61,7 +61,7 @@ phoenix_max_step_rad: 0.3
 phoenix_gripper_close_below:
   default: 0.3
   handle_basket: 0.5
-  item_assembly: 0.5
+  item_assembly: 0.43
   manipulate_pipette: 0.5
   mixer_operating: 0.82
   table_rearrangement: 0.25
@@ -84,7 +84,7 @@ phoenix_task_settings:
   click_bell: {checkpoint_dir: policy/phoenix/checkpoints/real/click_bell, phoenix_step: 1050}
   drawer_open_place: {checkpoint_dir: policy/phoenix/checkpoints/real/drawer_open_place, phoenix_step: 964}
   handle_basket: {checkpoint_dir: policy/phoenix/checkpoints/real/handle_basket, phoenix_step: 3936}
-  item_assembly: {checkpoint_dir: policy/phoenix/checkpoints/real/item_assembly, phoenix_step: 810}
+  item_assembly: {checkpoint_dir: policy/phoenix/checkpoints/real/item_assembly, phoenix_step: 588}
   items_handover: {checkpoint_dir: policy/phoenix/checkpoints/real/items_handover, phoenix_step: 1962}
   manipulate_pipette: {checkpoint_dir: policy/phoenix/checkpoints/real/manipulate_pipette, phoenix_step: 3672}
   mixer_operating: {checkpoint_dir: policy/phoenix/checkpoints/real/mixer_operating, phoenix_step: 4190}
