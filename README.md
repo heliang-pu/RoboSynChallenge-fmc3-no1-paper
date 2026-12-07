@@ -17,7 +17,7 @@ git clone -b sim  https://github.com/heliang-pu/RoboSynChallenge-fmc3-no1-paper.
 git clone -b real https://github.com/heliang-pu/RoboSynChallenge-fmc3-no1-paper.git   # 决赛
 ```
 
-两个仓库目前是私有的。
+两个仓库都是公开的。
 
 ## English
 
@@ -34,4 +34,4 @@ git clone -b sim  https://github.com/heliang-pu/RoboSynChallenge-fmc3-no1-paper.
 git clone -b real https://github.com/heliang-pu/RoboSynChallenge-fmc3-no1-paper.git   # final round
 ```
 
-Both repositories are private for now.
+Both repositories are public.
