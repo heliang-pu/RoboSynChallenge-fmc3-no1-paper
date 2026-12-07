@@ -11,8 +11,8 @@
 #   12.8 (upstream's pin; sm_120 included, so RTX 5090 works), then Phoenix-MWA editable. TORCH_INDEX_URL (default the
 #   PyTorch cu128 index) and uv's UV_DEFAULT_INDEX choose other mirrors; TORCH_FIND_LINKS takes torch from a
 #   find-links mirror instead.
-# - Weights: --download-checkpoints fetches from HF puheliang/RoboSynChallenge-fmc3-no1-paper (export HF_TOKEN of an
-#   account with access while it is private; HF_ENDPOINT selects a mirror) into policy/phoenix/checkpoints: our weights
+# - Weights: --download-checkpoints fetches from HF puheliang/RoboSynChallenge-fmc3-no1-paper (HF_ENDPOINT selects a
+#   mirror) into policy/phoenix/checkpoints: our weights
 #   (real/, one folder per task), the upstream visual encoders (encoders/) and the Wan2.2 VAE + umT5 tokenizer (wan_base/).
 #   Downloads resume where they stopped.
 # ----------------------------------------------------------------------------
@@ -22,7 +22,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VENV_DIR="$SCRIPT_DIR/.venv_phoenix"
 MODEL_ROOT="$SCRIPT_DIR/checkpoints"
-HF_REPO=puheliang/RoboSynChallenge-fmc3-no1-paper  # needs an account with access while private, see README.md
+HF_REPO=puheliang/RoboSynChallenge-fmc3-no1-paper
 UPSTREAM_URL=https://github.com/Anyverse-Dynamics/Phoenix-MWA.git
 UPSTREAM_COMMIT=64914764a837461f9e12765e7952760cdba0ff47  # post-train branch
 TORCH_INDEX_URL="${TORCH_INDEX_URL:-https://download.pytorch.org/whl/cu128}"

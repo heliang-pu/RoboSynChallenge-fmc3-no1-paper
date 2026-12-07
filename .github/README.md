@@ -13,7 +13,7 @@
 
 ### 1. 安装
 
-需要 Linux、RTX 5090（模型约占 16 GB 显存）、570 或更新的驱动、约 200 GB 磁盘，以及 `git`、[uv](https://docs.astral.sh/uv/) 和 Vulkan（仿真器要用）。本分支（`real`）是我们决赛（真机）提交的代码；权重在 [`puheliang/RoboSynChallenge-fmc3-no1-paper`](https://huggingface.co/puheliang/RoboSynChallenge-fmc3-no1-paper) 的 `real/`、`encoders/`、`wan_base/` 下。两个仓库目前是私有的，需要已获邀请的账号和 read token。
+需要 Linux、RTX 5090（模型约占 16 GB 显存）、570 或更新的驱动、约 200 GB 磁盘，以及 `git`、[uv](https://docs.astral.sh/uv/) 和 Vulkan（仿真器要用）。本分支（`real`）是我们决赛（真机）提交的代码；权重在 [`puheliang/RoboSynChallenge-fmc3-no1-paper`](https://huggingface.co/puheliang/RoboSynChallenge-fmc3-no1-paper) 的 `real/`、`encoders/`、`wan_base/` 下。两个仓库都是公开的。
 
 ```bash
 # 第 1 步：官方环境。已有官方环境时，只把本仓库下载到 EmbodiChain 旁边并激活环境
@@ -25,7 +25,6 @@ uv pip install -e . --extra-index-url http://pyp.open3dv.site:2345/simple/ --tru
 cd $WS/RoboSynChallenge && uv pip install -e .
 
 # 第 2 步：模型环境和全部权重（约 125 GB，中断后重跑会接着下载）
-export HF_TOKEN=<有访问权限的 Hugging Face token>
 bash policy/phoenix/setup_env.sh --download-checkpoints
 ```
 
@@ -194,7 +193,6 @@ def read_obs(self):                     # 先读相机，再读关节
 | 现象 | 处理 |
 |---|---|
 | `not the CUDA 12.8 build of torch` | 确认 `TORCH_INDEX_URL` 指向带 cu128 的源，重跑 `setup_env.sh` |
-| 下载权重时报 401、403 或 404 | `HF_TOKEN` 的账号还没有开通权限 |
 | `Unknown scheme for proxy URL` | `unset ALL_PROXY all_proxy` 后重跑 |
 | `task_name '...' has no weights` | 用第 2 节的任务名（可以带 `Real_`），并加载整个 `deploy_policy.yml` |
 | `Phoenix Python not found`、`Phoenix-MWA missing`、`No module named 'eval'`、`is not a weights folder` | 运行 `bash policy/phoenix/setup_env.sh --download-checkpoints` |
@@ -217,7 +215,7 @@ Our final-round policy is a world action model (WAM), with one set of weights pe
 
 ### 1. Installation
 
-You need Linux, an RTX 5090 (the model uses about 16 GB), driver 570 or newer, about 200 GB of disk, `git`, [uv](https://docs.astral.sh/uv/) and Vulkan (for the simulator). This branch (`real`) is our final-round (real-robot) submission; its weights are under `real/`, `encoders/` and `wan_base/` of [`puheliang/RoboSynChallenge-fmc3-no1-paper`](https://huggingface.co/puheliang/RoboSynChallenge-fmc3-no1-paper). Both repositories are private for now: use an invited account and a read token.
+You need Linux, an RTX 5090 (the model uses about 16 GB), driver 570 or newer, about 200 GB of disk, `git`, [uv](https://docs.astral.sh/uv/) and Vulkan (for the simulator). This branch (`real`) is our final-round (real-robot) submission; its weights are under `real/`, `encoders/` and `wan_base/` of [`puheliang/RoboSynChallenge-fmc3-no1-paper`](https://huggingface.co/puheliang/RoboSynChallenge-fmc3-no1-paper). Both repositories are public.
 
 ```bash
 # Step 1: the official environment. If you already have it, put this repository next to EmbodiChain and activate the environment
@@ -229,7 +227,6 @@ uv pip install -e . --extra-index-url http://pyp.open3dv.site:2345/simple/ --tru
 cd $WS/RoboSynChallenge && uv pip install -e .
 
 # Step 2: the model environment and all weights (about 125 GB; rerun to resume)
-export HF_TOKEN=<a Hugging Face token with access>
 bash policy/phoenix/setup_env.sh --download-checkpoints
 ```
 
@@ -398,7 +395,6 @@ Both rules for stalls are off by default: `phoenix_stall_steps` (when above 0, a
 | Symptom | Fix |
 |---|---|
 | `not the CUDA 12.8 build of torch` | point `TORCH_INDEX_URL` at a source with cu128 and rerun `setup_env.sh` |
-| 401, 403 or 404 while downloading the weights | the account of `HF_TOKEN` has no access yet |
 | `Unknown scheme for proxy URL` | `unset ALL_PROXY all_proxy` and rerun |
 | `task_name '...' has no weights` | use a task name from section 2 (`Real_` is allowed) and load the whole `deploy_policy.yml` |
 | `Phoenix Python not found`, `Phoenix-MWA missing`, `No module named 'eval'`, `is not a weights folder` | `bash policy/phoenix/setup_env.sh --download-checkpoints` |
