@@ -2,7 +2,7 @@
 
 The official RoboSynChallenge code (EDEM-AI/RoboSynChallenge `main`, `8818c82`; `scripts/eval_policy.py`, `configs/` and the tasks unchanged) plus our policy: [`policy/fmc3_no1`](policy/fmc3_no1/README.md), π0.5 fine-tuned for each of the ten tasks.
 
-Checkpoints: folder `sim/` of [puheliang/RoboSynChallenge-fmc3-no1-paper](https://huggingface.co/puheliang/RoboSynChallenge-fmc3-no1-paper) on Hugging Face, revision `16a2e8672671`. The repository is private for now, so log in with an invited account before downloading.
+Checkpoints: folder `sim/` of [puheliang/RoboSynChallenge-fmc3-no1-paper](https://huggingface.co/puheliang/RoboSynChallenge-fmc3-no1-paper) on Hugging Face, revision `809b642c4b1d`.
 
 ### 1. Install
 
@@ -14,7 +14,6 @@ export WS=~/RoboSynChallenge_ws && mkdir -p $WS && cd $WS
 git clone https://github.com/DexForce/EmbodiChain.git && git -C EmbodiChain checkout tags/v0.2.4.post1
 git clone -b sim https://github.com/heliang-pu/RoboSynChallenge-fmc3-no1-paper.git RoboSynChallenge
 cd RoboSynChallenge/policy/fmc3_no1 && GIT_LFS_SKIP_SMUDGE=1 uv sync --frozen && cd ../..
-policy/fmc3_no1/.venv/bin/huggingface-cli login   # an invited Hugging Face account (or: export HF_TOKEN=<its token>)
 bash policy/fmc3_no1/download_checkpoints.sh     # the ten checkpoints (about 125 GB) into policy/fmc3_no1/checkpoints/
 ```
 
@@ -30,16 +29,16 @@ number is the GPU index from `nvidia-smi`):
 
 | task | command | checkpoint |
 |---|---|---|
-| click_bell | `bash policy/fmc3_no1/eval.sh click_bell random 0 --headless True` | [widedr_mix_r3x_20261001/9700](https://huggingface.co/puheliang/RoboSynChallenge-fmc3-no1-paper/tree/16a2e86726713337bd8197e4ca125757c2e277a7/sim/click_bell/pi05_click_bell_v21_2gpu_ema/widedr_mix_r3x_20261001/9700) |
-| drawer_open_place | `bash policy/fmc3_no1/eval.sh drawer_open_place random 0 --headless True` | [widedr_mix_r2_20260930/15345](https://huggingface.co/puheliang/RoboSynChallenge-fmc3-no1-paper/tree/16a2e86726713337bd8197e4ca125757c2e277a7/sim/drawer_open_place/pi05_drawer_open_place_v21_2gpu_ema/widedr_mix_r2_20260930/15345) |
-| handle_basket | `bash policy/fmc3_no1/eval.sh handle_basket random 0 --headless True` | [widedr_mix_r2_20260930/5204](https://huggingface.co/puheliang/RoboSynChallenge-fmc3-no1-paper/tree/16a2e86726713337bd8197e4ca125757c2e277a7/sim/handle_basket/pi05_handle_basket_v21_2gpu_ema/widedr_mix_r2_20260930/5204) |
-| item_assembly | `bash policy/fmc3_no1/eval.sh item_assembly random 0 --headless True` | [vr90_2000_offfeas_scratch/18000](https://huggingface.co/puheliang/RoboSynChallenge-fmc3-no1-paper/tree/16a2e86726713337bd8197e4ca125757c2e277a7/sim/item_assembly/pi05_item_assembly_jaxbase_8gpu_ema/vr90_2000_offfeas_scratch/18000) |
-| items_handover | `bash policy/fmc3_no1/eval.sh items_handover random 0 --headless True` | [hx62fast_r2_20261002/7200](https://huggingface.co/puheliang/RoboSynChallenge-fmc3-no1-paper/tree/16a2e86726713337bd8197e4ca125757c2e277a7/sim/items_handover/pi05_items_handover_v21_2gpu_ema/hx62fast_r2_20261002/7200) |
-| manipulate_pipette | `bash policy/fmc3_no1/eval.sh manipulate_pipette random 0 --headless True` | [adaptive2k_base/14000](https://huggingface.co/puheliang/RoboSynChallenge-fmc3-no1-paper/tree/16a2e86726713337bd8197e4ca125757c2e277a7/sim/manipulate_pipette/pi05_manipulate_pipette_v21_2gpu_ema/adaptive2k_base/14000) |
-| mixer_operating | `bash policy/fmc3_no1/eval.sh mixer_operating random 0 --headless True` | [widedr_mix_r2_20260930/17052](https://huggingface.co/puheliang/RoboSynChallenge-fmc3-no1-paper/tree/16a2e86726713337bd8197e4ca125757c2e277a7/sim/mixer_operating/pi05_mixer_operating_v21_2gpu_ema/widedr_mix_r2_20260930/17052) |
-| sample_loading | `bash policy/fmc3_no1/eval.sh sample_loading random 0 --headless True` | [v19g_8gpu_bs512_fsdp2_15ep_from4000_20261004/30000](https://huggingface.co/puheliang/RoboSynChallenge-fmc3-no1-paper/tree/16a2e86726713337bd8197e4ca125757c2e277a7/sim/sample_loading/pi05_item_assembly_jaxbase_8gpu_ema/v19g_8gpu_bs512_fsdp2_15ep_from4000_20261004/30000) |
-| table_rearrangement | `bash policy/fmc3_no1/eval.sh table_rearrangement random 0 --headless True` | [widedr_mix_20260929/20000](https://huggingface.co/puheliang/RoboSynChallenge-fmc3-no1-paper/tree/16a2e86726713337bd8197e4ca125757c2e277a7/sim/table_rearrangement/pi05_table_rearrangement_v21_2gpu_ema/widedr_mix_20260929/20000) |
-| water_pouring | `bash policy/fmc3_no1/eval.sh water_pouring random 0 --headless True` | [widedr_mix_r3x_20261001/19650](https://huggingface.co/puheliang/RoboSynChallenge-fmc3-no1-paper/tree/16a2e86726713337bd8197e4ca125757c2e277a7/sim/water_pouring/pi05_water_pouring_v21_2gpu_ema/widedr_mix_r3x_20261001/19650) |
+| click_bell | `bash policy/fmc3_no1/eval.sh click_bell random 0 --headless True` | [widedr_mix_r3x_20261001/9700](https://huggingface.co/puheliang/RoboSynChallenge-fmc3-no1-paper/tree/809b642c4b1d6d0170fd71a6946352c21cf50f77/sim/click_bell/pi05_click_bell_v21_2gpu_ema/widedr_mix_r3x_20261001/9700) |
+| drawer_open_place | `bash policy/fmc3_no1/eval.sh drawer_open_place random 0 --headless True` | [widedr_mix_r2_20260930/15345](https://huggingface.co/puheliang/RoboSynChallenge-fmc3-no1-paper/tree/809b642c4b1d6d0170fd71a6946352c21cf50f77/sim/drawer_open_place/pi05_drawer_open_place_v21_2gpu_ema/widedr_mix_r2_20260930/15345) |
+| handle_basket | `bash policy/fmc3_no1/eval.sh handle_basket random 0 --headless True` | [widedr_mix_r2_20260930/5204](https://huggingface.co/puheliang/RoboSynChallenge-fmc3-no1-paper/tree/809b642c4b1d6d0170fd71a6946352c21cf50f77/sim/handle_basket/pi05_handle_basket_v21_2gpu_ema/widedr_mix_r2_20260930/5204) |
+| item_assembly | `bash policy/fmc3_no1/eval.sh item_assembly random 0 --headless True` | [vr90_2000_offfeas_scratch/18000](https://huggingface.co/puheliang/RoboSynChallenge-fmc3-no1-paper/tree/809b642c4b1d6d0170fd71a6946352c21cf50f77/sim/item_assembly/pi05_item_assembly_jaxbase_8gpu_ema/vr90_2000_offfeas_scratch/18000) |
+| items_handover | `bash policy/fmc3_no1/eval.sh items_handover random 0 --headless True` | [hx62fast_r2_20261002/7200](https://huggingface.co/puheliang/RoboSynChallenge-fmc3-no1-paper/tree/809b642c4b1d6d0170fd71a6946352c21cf50f77/sim/items_handover/pi05_items_handover_v21_2gpu_ema/hx62fast_r2_20261002/7200) |
+| manipulate_pipette | `bash policy/fmc3_no1/eval.sh manipulate_pipette random 0 --headless True` | [adaptive2k_base/14000](https://huggingface.co/puheliang/RoboSynChallenge-fmc3-no1-paper/tree/809b642c4b1d6d0170fd71a6946352c21cf50f77/sim/manipulate_pipette/pi05_manipulate_pipette_v21_2gpu_ema/adaptive2k_base/14000) |
+| mixer_operating | `bash policy/fmc3_no1/eval.sh mixer_operating random 0 --headless True` | [widedr_mix_r2_20260930/17052](https://huggingface.co/puheliang/RoboSynChallenge-fmc3-no1-paper/tree/809b642c4b1d6d0170fd71a6946352c21cf50f77/sim/mixer_operating/pi05_mixer_operating_v21_2gpu_ema/widedr_mix_r2_20260930/17052) |
+| sample_loading | `bash policy/fmc3_no1/eval.sh sample_loading random 0 --headless True` | [v19g_8gpu_bs512_fsdp2_15ep_from4000_20261004/30000](https://huggingface.co/puheliang/RoboSynChallenge-fmc3-no1-paper/tree/809b642c4b1d6d0170fd71a6946352c21cf50f77/sim/sample_loading/pi05_item_assembly_jaxbase_8gpu_ema/v19g_8gpu_bs512_fsdp2_15ep_from4000_20261004/30000) |
+| table_rearrangement | `bash policy/fmc3_no1/eval.sh table_rearrangement random 0 --headless True` | [widedr_mix_20260929/20000](https://huggingface.co/puheliang/RoboSynChallenge-fmc3-no1-paper/tree/809b642c4b1d6d0170fd71a6946352c21cf50f77/sim/table_rearrangement/pi05_table_rearrangement_v21_2gpu_ema/widedr_mix_20260929/20000) |
+| water_pouring | `bash policy/fmc3_no1/eval.sh water_pouring random 0 --headless True` | [widedr_mix_r3x_20261001/19650](https://huggingface.co/puheliang/RoboSynChallenge-fmc3-no1-paper/tree/809b642c4b1d6d0170fd71a6946352c21cf50f77/sim/water_pouring/pi05_water_pouring_v21_2gpu_ema/widedr_mix_r3x_20261001/19650) |
 
 `bash policy/fmc3_no1/eval_all.sh --gpus 0,1,2,3` runs all ten tasks and prints the leaderboard score. The evaluation
 downloads nothing: it reads the checkpoints from `policy/fmc3_no1/checkpoints/` (the Hugging Face repo above, same layout;

@@ -43,8 +43,8 @@ gripper_action_scale: null # per task: multiplies the two gripper actions (dims 
 # and tokenizer/. They are downloaded before the evaluation (download_checkpoints.sh); the evaluation itself downloads
 # nothing and checks every file against checkpoints.sha256. checkpoint_root instead loads
 # <checkpoint_root>[/<task>]/<train_config_name>/<model_name>/<checkpoint_id> as is.
-hf_repo: puheliang/RoboSynChallenge-fmc3-no1-paper # the weights repository of our paper (private for now: log in with an invited account)
-hf_revision: "16a2e86726713337bd8197e4ca125757c2e277a7" # pinned commit
+hf_repo: puheliang/RoboSynChallenge-fmc3-no1-paper # the weights repository of our paper
+hf_revision: "809b642c4b1d6d0170fd71a6946352c21cf50f77" # pinned commit
 hf_subfolder: sim # the checkpoints of this submission are under sim/ there (same layout as below)
 checkpoint_cache_dir: null
 checkpoint_root: null
